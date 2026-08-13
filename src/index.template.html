@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="A private, visual timeline builder with review-first journal extraction.">
+  <title>Timeline Generator — Private Life Atlas</title>
+  <style>/*__STYLES__*/</style>
+</head>
+<body>
+  <a class="skip-link" href="#timelineView">Skip to timeline</a>
+  <header class="topbar">
+    <button id="mobilePanelBtn" class="brand" type="button" aria-label="Open timeline tools" aria-expanded="false"><span class="brand-mark" aria-hidden="true">⌁</span><div><strong>Timeline Generator</strong><small>Private Life Atlas</small></div><span class="brand-chevron" aria-hidden="true">⌄</span></button>
+    <label class="project-field"><span class="sr-only">Timeline name</span><input id="projectName" maxlength="80" value="My Life Timeline" aria-label="Timeline name"></label>
+    <div class="top-actions">
+      <button id="undoBtn" class="icon-btn" type="button" aria-label="Undo" title="Undo (Ctrl+Z)">↶</button>
+      <button id="redoBtn" class="icon-btn" type="button" aria-label="Redo" title="Redo (Ctrl+Shift+Z)">↷</button>
+      <button id="exploreHeaderBtn" class="icon-btn" type="button" aria-label="Search and filter events" title="Explore timeline"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></button>
+      <button id="moreBtn" class="icon-btn" type="button" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside id="toolPanel" class="tool-panel" aria-label="Timeline tools" aria-hidden="true">
+      <div class="drawer-head"><div><span class="eyebrow">Build your life atlas</span><h2>Timeline tools</h2></div><button id="closePanelBtn" class="icon-btn" type="button" aria-label="Close timeline tools">×</button></div>
+      <div class="panel-tabs" role="tablist" aria-label="Tools">
+        <button class="panel-tab active" data-panel="capture" role="tab" aria-selected="true">Capture</button>
+        <button class="panel-tab" data-panel="import" role="tab" aria-selected="false">Import</button>
+        <button class="panel-tab" data-panel="explore" role="tab" aria-selected="false">Explore</button>
+      </div>
+
+      <section class="panel-page active" data-page="capture" aria-label="Capture an event">
+        <div class="section-heading"><div><span class="eyebrow">Quick capture</span><h2>Add an event</h2></div></div>
+        <form id="eventForm" novalidate>
+          <label>What happened? <span aria-hidden="true">*</span><input id="eventTitle" required maxlength="140" placeholder="Moved to Japan"></label>
+          <div class="form-grid two">
+            <label>Date or period <span aria-hidden="true">*</span><input id="eventDate" required maxlength="80" placeholder="April 2024, 2019, or circa 1998"></label>
+            <label>Precision<select id="eventPrecision"><option value="auto">Detect automatically</option><option value="day">Exact day</option><option value="month">Month</option><option value="year">Year</option><option value="approximate">Approximate</option><option value="unknown">Unknown</option></select></label>
+          </div>
+          <label>End date <span class="hint">optional, for a period</span><input id="eventEndDate" maxlength="80" placeholder="August 2024"></label>
+          <label>Why it mattered <span class="hint">optional</span><textarea id="eventDescription" rows="3" maxlength="1200" placeholder="A short memory, consequence, or reflection…"></textarea></label>
+          <div class="form-grid two">
+            <label>Category<select id="eventCategory"></select></label>
+            <label>Importance<select id="eventImportance"><option value="1">1 — small moment</option><option value="2">2</option><option value="3" selected>3 — meaningful</option><option value="4">4</option><option value="5">5 — defining</option></select></label>
+          </div>
+          <label>Tags <span class="hint">comma separated</span><input id="eventTags" maxlength="220" placeholder="family, move, new chapter"></label>
+          <div class="check-row"><label><input id="eventMilestone" type="checkbox"> Mark as milestone</label><label><input id="eventChapter" type="checkbox"> Life chapter</label></div>
+          <button class="button primary full" type="submit">Add to timeline</button>
+        </form>
+        <div class="privacy-note"><strong>Private by default.</strong> Events stay in this browser unless you export them or explicitly use an AI provider.</div>
+      </section>
+
+      <section class="panel-page" data-page="import" aria-label="Import events">
+        <span class="eyebrow">Review before adding</span><h2>Import memories</h2>
+        <div class="import-card">
+          <h3>Paste a list</h3>
+          <p class="hint">One event per line: <code>Title | Date | Description | Category</code></p>
+          <textarea id="bulkText" rows="5" placeholder="Graduated | June 2010 | Finished university | Education"></textarea>
+          <button id="previewBulkBtn" class="button secondary full" type="button">Preview pasted events</button>
+        </div>
+        <div class="import-card">
+          <h3>Timeline or calendar file</h3>
+          <p class="hint">JSON backup, CSV, text, Markdown, or ICS. Nothing is uploaded.</p>
+          <label class="file-button">Choose timeline file<input id="timelineFileInput" type="file" accept=".json,.csv,.txt,.md,.ics,text/plain,text/csv,application/json,text/calendar"></label>
+        </div>
+        <div class="import-card featured">
+          <div class="row-between"><div><h3>Extract from journals</h3><p class="hint">Files remain in memory and disappear on reload.</p></div><span class="local-badge">Review-first</span></div>
+          <label class="file-button">Choose journal files<input id="journalFileInput" type="file" multiple accept=".txt,.md,.json,text/plain,text/markdown,application/json"></label>
+          <div id="journalFileSummary" class="file-summary">No journal files selected.</div>
+          <label>Extraction method<select id="extractionMethod"><option value="local">Private local extraction — no API</option><option value="ai">Optional AI extraction</option></select></label>
+          <div id="aiExtractionOptions" class="hidden">
+            <div class="row-between"><span id="providerSummary" class="hint">No API provider configured</span><button id="providerBtn" class="text-button" type="button">Provider settings</button></div>
+            <label class="consent"><input id="journalConsent" type="checkbox"> I understand the selected journal text will be sent to the configured provider for extraction.</label>
+          </div>
+          <button id="extractJournalBtn" class="button primary full" type="button">Find candidate events</button>
+        </div>
+      </section>
+
+      <section class="panel-page" data-page="explore" aria-label="Explore and filter events">
+        <span class="eyebrow">Find the thread</span><h2>Explore</h2>
+        <label>Search<input id="searchInput" type="search" placeholder="Search titles, notes, tags, or sources"></label>
+        <div class="form-grid two"><label>From<input id="filterFrom" placeholder="1990"></label><label>To<input id="filterTo" placeholder="Now"></label></div>
+        <label>Category<select id="filterCategory"><option value="">All categories</option></select></label>
+        <label>Minimum importance<select id="filterImportance"><option value="0">Any importance</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option><option value="5">5 only</option></select></label>
+        <div class="check-stack"><label><input id="filterMilestones" type="checkbox"> Milestones only</label><label><input id="filterSources" type="checkbox"> Events with sources</label></div>
+        <button id="clearFiltersBtn" class="button secondary full" type="button">Clear filters</button>
+        <hr>
+        <h3>Display</h3>
+        <div class="segmented three" role="group" aria-label="Timeline view"><button class="active" data-view="chronology" type="button">Chronology</button><button data-view="atlas" type="button">Atlas</button><button data-view="lanes" type="button">Lanes</button></div>
+        <label>Detail level<select id="densitySelect"><option value="comfortable">Comfortable</option><option value="compact">Compact</option><option value="headlines">Headlines only</option></select></label>
+        <label><input id="showDescriptions" type="checkbox" checked> Show reflections</label>
+        <div class="stats-grid"><div><strong id="statEvents">0</strong><span>Events</span></div><div><strong id="statYears">0</strong><span>Years</span></div><div><strong id="statMilestones">0</strong><span>Milestones</span></div><div><strong id="statSources">0</strong><span>Sourced</span></div></div>
+        <hr>
+        <details><summary>Support this free project</summary><p class="hint">Every feature stays free. Optional support helps maintain it.</p><a class="button kofi full" href="https://ko-fi.com/smjp53096" target="_blank" rel="noopener">Support on Ko-fi</a><details class="wallets"><summary>Crypto addresses</summary><div id="walletList"></div><p class="warning-text">Confirm the network and address before sending. Crypto transfers cannot be reversed.</p></details></details>
+      </section>
+    </aside>
+
+    <div id="panelScrim" class="panel-scrim hidden"></div>
+
+    <nav class="tool-rail" aria-label="Timeline tools">
+      <button id="addEventShortcut" class="rail-btn primary" type="button" aria-label="Add an event" title="Add an event (N)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      <span class="rail-separator"></span>
+      <button class="rail-btn" data-open-panel="import" data-rail-panel="import" type="button" aria-label="Import memories" title="Import memories"><svg viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M5 20h14"/></svg></button>
+      <button class="rail-btn" data-open-panel="explore" data-rail-panel="explore" type="button" aria-label="Explore and filter" title="Explore and filter (F)"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h3M11 12h9M4 18h7M15 18h5"/><circle cx="16" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="13" cy="18" r="2"/></svg></button>
+      <span class="rail-separator"></span>
+      <button id="fitBtn" class="rail-btn" type="button" aria-label="Find timeline position" title="Fit or jump to the latest event (0)"><svg viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M8 20H4v-4m12 4h4v-4"/></svg></button>
+    </nav>
+
+    <main id="timelineView" class="timeline-main" tabindex="-1">
+      <div class="timeline-toolbar">
+        <div><span id="rangeLabel" class="eyebrow">No events yet</span><h1 id="timelineHeading">My Life Timeline</h1></div>
+      </div>
+      <div id="activeFilters" class="filter-chips" aria-label="Active filters"></div>
+      <div id="emptyState" class="empty-state"><div class="empty-symbol" aria-hidden="true">⌁</div><h2>Your timeline is waiting</h2><p>Add a memory, paste a list, or review events extracted from a journal. Nothing leaves your browser unless you explicitly choose an AI provider.</p><button class="button primary" data-open-panel="capture" type="button">Add your first event</button></div>
+      <section id="chronologyView" class="chronology" aria-label="Chronological timeline"></section>
+      <section id="atlasView" class="atlas hidden" aria-label="Interactive timeline atlas">
+        <div class="atlas-controls">
+          <div><span class="eyebrow">Semantic zoom</span><strong id="atlasZoomLabel">Whole life</strong><span id="atlasZoomHint">Chapters and defining moments</span></div>
+          <div class="atlas-zoom-controls" role="group" aria-label="Atlas zoom">
+            <button id="atlasZoomOut" class="icon-btn" type="button" aria-label="Zoom out">−</button>
+            <label class="sr-only" for="atlasZoomRange">Atlas zoom level</label>
+            <input id="atlasZoomRange" type="range" min="0" max="4" step="1" value="0">
+            <button id="atlasZoomIn" class="icon-btn" type="button" aria-label="Zoom in">+</button>
+          </div>
+        </div>
+        <div id="atlasViewport" class="atlas-viewport" tabindex="0" aria-describedby="atlasInstructions">
+          <div id="atlasCanvas" class="atlas-canvas"></div>
+        </div>
+        <div id="atlasMinimap" class="atlas-minimap" role="scrollbar" aria-label="Timeline overview" aria-controls="atlasViewport" aria-orientation="horizontal" tabindex="0">
+          <div id="atlasMiniEvents" class="atlas-mini-events"></div><div id="atlasMiniWindow" class="atlas-mini-window"></div>
+        </div>
+        <div id="atlasUndated" class="atlas-undated hidden"></div>
+        <p id="atlasInstructions" class="atlas-instructions">Scroll or pinch to zoom. Drag to travel through time. Arrow keys pan; + and − zoom; 0 fits your whole life.</p>
+        <div id="atlasAnnouncer" class="sr-only" role="status" aria-live="polite"></div>
+      </section>
+      <section id="lanesView" class="lanes hidden" aria-label="Timeline arranged by category"></section>
+
+      <nav class="view-dock" aria-label="Timeline views">
+        <label class="sr-only" for="mainViewSelect">Timeline view</label><select id="mainViewSelect" class="sr-only" aria-label="Timeline view"><option value="chronology">Chronology</option><option value="atlas">Atlas</option><option value="lanes">Lanes</option></select>
+        <button class="view-button active" data-view="chronology" type="button" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M8 7h8M6 12h6M12 17h6"/></svg><span>Chronology</span></button>
+        <button class="view-button" data-view="atlas" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 17c4-8 8-8 16-11M5 7h.01M12 13h.01M19 6h.01"/><circle cx="5" cy="7" r="2"/><circle cx="12" cy="13" r="2"/><circle cx="19" cy="6" r="2"/></svg><span>Atlas</span></button>
+        <button class="view-button" data-view="lanes" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16M8 3v18M16 3v18"/></svg><span>Lanes</span></button>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="statusbar"><span id="saveStatus" role="status" aria-live="polite">Checking browser storage…</span><span id="eventCountStatus">0 events</span></footer>
+
+  <div id="moreMenu" class="popover hidden" role="menu">
+    <button id="themeBtn" class="menu-item" role="menuitem" type="button"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-1-.2-2-.5-2.9A7 7 0 0 1 12 3Z"/></svg><span><strong>Appearance</strong><small>Cycle light, dark, and system</small></span></button>
+    <button id="exportBtn" class="menu-item" role="menuitem" type="button"><svg viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M5 20h14"/></svg><span><strong>Export & backup</strong><small>JSON, Markdown, CSV, or print</small></span></button>
+    <span class="menu-separator"></span>
+    <button id="privacyBtn" class="menu-item" role="menuitem" type="button"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.8 2.8 8.2 7 10 4.2-1.8 7-5.2 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-5"/></svg><span><strong>Privacy & data</strong><small>Storage, providers, and erase controls</small></span></button>
+  </div>
+
+  <dialog id="eventDialog" class="dialog"><form id="editForm" method="dialog"><div class="dialog-head"><div><span class="eyebrow">Edit memory</span><h2>Edit event</h2></div><button class="icon-btn" value="cancel" aria-label="Close">×</button></div><input id="editId" type="hidden"><label>Title<input id="editTitle" required maxlength="140"></label><div class="form-grid two"><label>Date<input id="editDate" required maxlength="80"></label><label>Precision<select id="editPrecision"><option value="day">Exact day</option><option value="month">Month</option><option value="year">Year</option><option value="approximate">Approximate</option><option value="unknown">Unknown</option></select></label></div><label>End date<input id="editEndDate" maxlength="80"></label><label>Why it mattered<textarea id="editDescription" rows="4" maxlength="1200"></textarea></label><div class="form-grid two"><label>Category<select id="editCategory"></select></label><label>Importance<select id="editImportance"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label></div><label>Tags<input id="editTags" maxlength="220"></label><div class="check-row"><label><input id="editMilestone" type="checkbox"> Milestone</label><label><input id="editChapter" type="checkbox"> Life chapter</label></div><div class="dialog-actions"><button id="deleteEventBtn" class="button danger" type="button">Delete</button><span class="spacer"></span><button class="button secondary" value="cancel">Cancel</button><button id="saveEditBtn" class="button primary" type="submit" value="default">Save changes</button></div></form></dialog>
+
+  <dialog id="atlasClusterDialog" class="dialog"><div class="dialog-head"><div><span class="eyebrow">Same moment in time</span><h2 id="atlasClusterHeading">Choose an event</h2></div><button class="icon-btn" data-close-dialog="atlasClusterDialog" aria-label="Close">×</button></div><div id="atlasClusterList" class="atlas-cluster-list"></div></dialog>
+
+  <dialog id="reviewDialog" class="dialog wide"><div class="dialog-head"><div><span class="eyebrow">Nothing is added automatically</span><h2>Review candidate events</h2></div><button class="icon-btn" data-close-dialog="reviewDialog" aria-label="Close">×</button></div><div class="review-tools"><label><input id="selectAllCandidates" type="checkbox" checked> Select all</label><span id="candidateSummary" class="hint"></span></div><div id="candidateList" class="candidate-list"></div><div class="dialog-actions sticky"><button class="button secondary" data-close-dialog="reviewDialog" type="button">Cancel</button><span class="spacer"></span><button id="importCandidatesBtn" class="button primary" type="button">Add selected events</button></div></dialog>
+
+  <dialog id="providerDialog" class="dialog"><form id="providerForm" method="dialog"><div class="dialog-head"><div><span class="eyebrow">Optional AI</span><h2>Provider settings</h2></div><button class="icon-btn" value="cancel" aria-label="Close">×</button></div><p class="warning-box">Journal text is private. It is sent only when you choose AI extraction and confirm the consent box. OpenAI API billing is separate from ChatGPT subscriptions.</p><label>Provider<select id="providerType"><option value="venice">Venice.ai</option><option value="openai">OpenAI API</option><option value="custom">Other compatible API</option></select></label><label id="endpointField">Endpoint<input id="providerEndpoint" type="url" placeholder="https://example.com/v1/chat/completions"></label><label>Model<input id="providerModel" maxlength="100"></label><label>API key<input id="providerKey" type="password" autocomplete="off"></label><label class="consent"><input id="rememberProviderKey" type="checkbox"> Remember this key on this device. Otherwise it lasts only for this browser session.</label><div class="dialog-actions"><button id="forgetKeysBtn" class="button danger" type="button">Forget API keys</button><span class="spacer"></span><button class="button secondary" value="cancel">Cancel</button><button id="saveProviderBtn" class="button primary" type="submit" value="default">Save settings</button></div></form></dialog>
+
+  <dialog id="exportDialog" class="dialog"><div class="dialog-head"><div><span class="eyebrow">Portable by design</span><h2>Export timeline</h2></div><button class="icon-btn" data-close-dialog="exportDialog" aria-label="Close">×</button></div><div class="export-grid"><button data-export="json" class="export-option"><strong>JSON backup</strong><span>Complete, restorable data</span></button><button data-export="markdown" class="export-option"><strong>Markdown story</strong><span>Readable chronological document</span></button><button data-export="csv" class="export-option"><strong>CSV</strong><span>Spreadsheet-friendly events</span></button><button data-export="print" class="export-option"><strong>Print / PDF</strong><span>Use the browser print dialog</span></button></div></dialog>
+
+  <dialog id="privacyDialog" class="dialog"><div class="dialog-head"><div><span class="eyebrow">Plain-language privacy</span><h2>Your data</h2></div><button class="icon-btn" data-close-dialog="privacyDialog" aria-label="Close">×</button></div><div class="prose"><p>Accepted events and settings are stored only in this browser. Journal file contents are held in memory while this page is open and are not included in backups unless you explicitly accept an extracted event and keep its short source excerpt.</p><p>Private local extraction never contacts a server. Optional AI extraction sends the selected journal text to the provider you configure only after explicit consent. API keys default to session-only storage.</p><p>Browser data can be cleared or become unavailable. Download JSON backups regularly. This app has no account or cloud synchronization.</p><button id="clearTimelineBtn" class="button danger" type="button">Erase timeline from this browser</button></div></dialog>
+
+  <div id="toastRegion" class="toasts" aria-live="polite" aria-atomic="true"></div>
+  <script>/*__APP__*/</script>
+</body>
+</html>
