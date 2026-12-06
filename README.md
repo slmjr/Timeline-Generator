@@ -2,6 +2,13 @@
 
 Timeline Generator turns scattered memories into a private, verifiable visual chronology. It works as a single browser file and does not require an account, server, build step, or AI provider.
 
+**[Live demo](https://slmjr.github.io/Timeline-Generator/)** · **[Download the single HTML file](https://github.com/slmjr/Timeline-Generator/raw/main/index.html)**
+
+![Timeline Generator with four sample events on a chronology](docs/screenshot.png)
+
+*Screenshot of the running app with sample content.*
+
+
 ## What it does
 
 - Adds exact, month-only, year-only, approximate, unknown, and date-range events.
@@ -55,6 +62,10 @@ The build has no package dependencies.
 ## Privacy and backups
 
 There is no account or cloud sync. Timeline data lives in browser storage. Raw journal files are held in memory only. Export JSON backups before clearing browser data or moving devices. See [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md).
+
+## How it was built
+
+Built by one developer in Japan, working with AI coding assistants (OpenAI Codex and Grok Bot agents). The ideas, scope and review are mine; the assistants wrote most of the code. It is plain HTML, CSS and JavaScript in the browser, with no backend, no account and no analytics, so everything stays on your device unless you choose an AI provider and add your own key.
 
 ## Support and license
 
