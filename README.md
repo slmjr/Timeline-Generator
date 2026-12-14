@@ -4,16 +4,16 @@ Timeline Generator turns scattered memories into a private, verifiable visual ch
 
 **[Live demo](https://slmjr.github.io/Timeline-Generator/)** · **[Download the single HTML file](https://github.com/slmjr/Timeline-Generator/raw/main/index.html)**
 
-![Timeline Generator with four sample events on a chronology](docs/screenshot.png)
+![Timeline Generator showing the fictional Postcards from Japan timeline](docs/screenshot.png)
 
-*Screenshot of the running app with sample content.*
+*The example is fictional and separate from your saved timeline.*
 
 
 ## What it does
 
 - Adds exact, month-only, year-only, approximate, unknown, and date-range events.
 - Organizes events into a visual chronology, collision-free category lanes, or an interactive Atlas.
-- Uses a compact Mindflow-style tool rail, slide-out Capture/Import/Explore drawer, and always-available view dock so the timeline stays visually central.
+- Includes a year index, category shortcuts, milestone filtering and a story player for the current selection.
 - Provides Google Earth-inspired semantic zoom: whole life, decades, years, months, and individual events.
 - Supports pointer-centered wheel zoom, trackpad/touch pinch, drag-to-pan, keyboard navigation, clustering, a whole-life minimap, and a one-click fit view.
 - Supports milestones, life chapters, importance, tags, categories, search, and filters.
@@ -28,7 +28,14 @@ Timeline Generator turns scattered memories into a private, verifiable visual ch
 
 Download `index.html` and open it in a modern browser. Everything needed for ordinary manual use and private local journal extraction is inside that file.
 
-Use the bottom view dock to move between **Chronology**, **Atlas**, and **Lanes**. The left tool rail opens event capture, imports, filters, and the fit/latest action without taking permanent space from the timeline. Keyboard shortcuts are `N` for a new event, `F` for Explore, and `0` to fit or jump to the latest event.
+On a fresh browser, explore **Postcards from Japan** or choose **Start your own**. **Add event** and **Import** go straight to your own timeline. Neither action copies the sample. If you already have a timeline here, it opens directly. You can choose Sunrise, Twilight or Plain in **Edit timeline**.
+
+- **Timeline** groups entries by year. Jump to a year, pick a category, or select the milestone count. Select an event to edit it. In the read-only sample, selecting an event opens it in the player.
+- **Play story** presents the events that match your current filters. Pause, drag the slider, use the arrow keys, or swipe over the text on a phone. Escape closes it.
+- **Lanes** compares categories across years, including a column for undated entries when present.
+- **Filters** includes search, date ranges, importance, sources and display settings. A period is included if it overlaps your selected dates.
+
+Keyboard shortcuts: `N` for a new event, `F` for filters, `0` to fit or jump to the end, and Ctrl/Cmd+Z to undo. Add Shift to redo.
 
 Choose **Atlas** from the view menu to explore the timeline spatially. Scroll over the map or use `+`/`−` to zoom, drag to travel through time, select a cluster to drill into it, and use **Fit whole life** or the minimap whenever you want to reorient yourself. The keyboard equivalents are arrow keys to pan, `+`/`−` to zoom, and `0` to fit.
 
@@ -57,11 +64,15 @@ npm run build
 npm test
 ```
 
-The build has no package dependencies.
+The build has no package dependencies. For an optional offline browser smoke test, make Playwright and Chrome available and run `node scripts/browser-check.cjs`. Set `TIMELINE_BROWSER` to select another installed Chromium channel. This test uses an isolated browser profile and synthetic events.
 
 ## Privacy and backups
 
 There is no account or cloud sync. Timeline data lives in browser storage. Raw journal files are held in memory only. Export JSON backups before clearing browser data or moving devices. See [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md).
+
+**Export → JSON backup** saves the entire project, settings and sources. Use **Import → Choose timeline file** to restore a backup. **Restore timeline** replaces the current project and clears active filters. You can undo it before reloading. **Review & merge** lets you pick individual entries instead, with possible duplicates initially unchecked.
+
+Markdown and CSV include all events and any saved source excerpts. **Print / PDF** uses the current selection in chronological order, respects the reflections setting, and omits source metadata. Check the preview before sharing.
 
 ## How it was built
 

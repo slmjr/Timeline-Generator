@@ -7,7 +7,7 @@ Timeline Generator turns scattered memories into a private, readable life atlas.
 ## Principles
 
 1. **Local-first.** Timeline data stays in browser storage unless the user explicitly exports it or sends selected journal text to an API provider.
-2. **Review before import.** Pasted, file-derived, and AI-proposed events always enter a candidate review screen. Nothing is silently added.
+2. **Review before import.** Pasted, file-derived, and AI-proposed events enter a candidate review screen. A recognized project backup also offers a separate, explicit restore action with undo.
 3. **Never invent dates.** Unrecognized dates are omitted during structured import. Manual events may explicitly use an unknown date.
 4. **Useful without AI.** Capture, visualization, filtering, local journal extraction, and every export work offline after the file has loaded.
 5. **One-file distribution.** The release artifact is a self-contained `index.html` with no runtime dependencies.
@@ -39,8 +39,9 @@ Manual capture supports exact dates, partial dates (`April 2024`, `2024`), appro
 - **Lanes:** a category-by-year comparison view for seeing parallel life themes.
 - Search and filters cover dates, categories, importance, milestones, and sourced events.
 - Comfortable and compact densities are available.
-- Mobile uses an intentional slide-up tool panel and maintains keyboard-accessible controls.
+- Mobile uses a horizontal year index and a slide-out tool panel with keyboard-accessible controls.
 - Chronology remains the dependable reading and print view; Atlas is an optional exploration mode rather than a replacement.
+- The story player uses the current selection and reflection visibility. A separate fictional example is available on first use and from an empty timeline.
 
 ## Imports
 
@@ -63,7 +64,7 @@ API credentials default to session storage. “Remember on this device” is a d
 - CSV: spreadsheet/data-tool interoperability.
 - Print: browser print-to-PDF or paper.
 
-The footer truthfully reports whether data is persistent, session-only, or unsaved. The privacy dialog includes backup and permanent local erasure controls.
+The header reports browser storage status and warns when changes may be lost. The privacy dialog includes backup and permanent local erasure controls.
 
 ## Security and privacy boundaries
 

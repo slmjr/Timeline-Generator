@@ -8,8 +8,7 @@ if(scripts.length!==1)failures.push(`expected one inline script, found ${scripts
 for(const [,source] of scripts){try{new Function(source)}catch(error){failures.push(`JavaScript syntax: ${error.message}`)}}
 const ids=[...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]),duplicates=ids.filter((x,i)=>ids.indexOf(x)!==i);
 if(duplicates.length)failures.push(`duplicate ids: ${[...new Set(duplicates)].join(', ')}`);
-for(const marker of ['Review candidate events','Private local extraction','schemaVersion:SCHEMA_VERSION','OpenAI API billing is separate','frequency']){/* optional routing marker placeholder */}
-for(const required of ['timelineGenerator.v2','Review candidate events','Private local extraction','Forget API keys','Crypto addresses','Semantic zoom','atlasViewport','class="tool-rail"','class="view-dock"','id="moreMenu"'])if(!html.includes(required))failures.push(`missing feature marker: ${required}`);
+for(const required of ['id="landscape"','id="storyDialog"','id="restoreDialog"','id="years"','timelineGenerator.v2','Review candidate events','Private local extraction','Forget API keys','Crypto addresses','Semantic zoom','atlasViewport','class="tool-rail"','class="view-dock"','id="moreMenu"'])if(!html.includes(required))failures.push(`missing feature marker: ${required}`);
 if(failures.length){console.error(failures.join('\n'));process.exit(1)}
 console.log(`Checks passed: ${ids.length} unique ids, standalone dependencies, and JavaScript syntax.`);
 await import('./logic-check.mjs');
