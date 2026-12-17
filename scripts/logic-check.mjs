@@ -5,7 +5,7 @@ const root=new URL('../',import.meta.url);
 const source=await readFile(new URL('src/app.js',root),'utf8');
 const makeStorage=()=>{const values=new Map();return{getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,String(value)),removeItem:key=>values.delete(key)}};
 const documentStub={addEventListener(){}};
-const expose='\nreturn {parseHumanDate,normalizeEvent,normalizeState,parseBulk,parseCSV,parseICS,localJournalExtraction,safeEndpoint,callAIExtraction,eventMoment,niceAtlasStep,clusterAtlasEvents};';
+const expose='\nreturn {parseHumanDate,normalizeEvent,normalizeState,parseBulk,parseCSV,parseICS,localJournalExtraction,safeEndpoint,callAIExtraction,eventMoment,endOfPeriod,lastDate,dedupeCandidates,niceAtlasStep,clusterAtlasEvents};';
 const localStore=makeStorage(),sessionStore=makeStorage();
 const logic=new Function('localStorage','sessionStorage','document',source+expose)(localStore,sessionStore,documentStub);
 
@@ -15,6 +15,16 @@ assert.equal(logic.parseHumanDate('2023-02-29'),null);
 assert.equal(logic.parseHumanDate('not a date'),null);
 assert.equal(logic.parseHumanDate('2024-04-05T23:10:00.000Z').date,'2024-04-05');
 assert.equal(logic.normalizeEvent(null),null);
+assert.equal(logic.parseHumanDate('','unknown').precision,'unknown');
+assert.equal(logic.parseHumanDate('0004-02-29').date,'0004-02-29');
+assert.equal(logic.parseHumanDate('0099-02-29'),null);
+assert.equal(logic.endOfPeriod('2024-02-01','February 2024'),'2024-02-29');
+assert.equal(logic.lastDate(logic.normalizeEvent({title:'Period',date:'2019',endDate:'2022'})),'2022-12-31');
+assert.equal(logic.normalizeState({settings:{atlasCenter:null}}).settings.atlasCenter,null);
+const repeat={title:'Repeated',date:'2023',id:'same'};
+const repeated=logic.normalizeState({events:[repeat,repeat]});
+assert.equal(new Set(repeated.events.map(e=>e.id)).size,2);
+assert.equal(logic.dedupeCandidates([{title:'卒業',date:'2025'},{title:'入学',date:'2025'}]).length,2);
 assert.equal(logic.normalizeEvent({title:'Undated memory',dateLabel:'Unknown date',precision:'unknown'}).precision,'unknown');
 assert.equal(logic.normalizeState({settings:{view:'broken',atlasZoom:99}}).settings.view,'chronology');
 assert.equal(logic.normalizeState({settings:{view:'atlas',atlasZoom:99}}).settings.atlasZoom,4);
@@ -53,6 +63,8 @@ const wholeLifeClusters=logic.clusterAtlasEvents(atlasEvents,{level:0,minYear:20
 assert.equal(wholeLifeClusters.length,2);
 assert.equal(wholeLifeClusters.find(cluster=>cluster.category==='personal').lead.id,'b');
 assert.equal(logic.clusterAtlasEvents(atlasEvents,{level:4,minYear:2000}).length,3);
+const january=['2022-01-01','2022-01-01','2022-01-02'].map(date=>({...atlasEvents[0],date}));
+assert.deepEqual(logic.clusterAtlasEvents(january,{level:4,minYear:2020}).map(g=>g.items.length),[2,1]);
 
 sessionStore.setItem('timelineGenerator.provider.v1',JSON.stringify({type:'openai',endpoint:'https://api.openai.com/v1/chat/completions',model:'test-model',remember:false}));
 sessionStore.setItem('timelineGenerator.provider.v1.openai.key','test-key');

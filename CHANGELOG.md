@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.3.0 — 2026-12-14
+
+- Added an illustrated, offline-first timeline, read-only sample, sticky year navigation, quick filters, and a story player.
+- Added full JSON restore with undo alongside selective merge. Flagged existing matches and preserved unique event IDs. Protected unreadable browser data from automatic replacement.
+- Fixed edit/provider cancellation, overlapping period filters, undated and final-year entries in Lanes, dense Atlas events, and adjacent-day clustering.
+- Print the current selection from any view without source excerpts. Kept schema version 2 and single-file distribution.
+- Added an optional offline Chrome smoke test in `scripts/browser-check.cjs`.
+
 ## 2.2.0 - 2026-08-13
 
 - Replaced the permanent sidebar with a compact Mindflow-style tool rail and slide-out Capture/Import/Explore drawer.
